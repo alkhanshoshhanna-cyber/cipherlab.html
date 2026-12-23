@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CipherLab Trainer v2 — مختبر التشفير التدرجي</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+      overflow-x: clip;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select, input, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      max-width: 100%;
+    }
+
+    button {
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #062033;
+      font-weight: 700;
+      border: none;
+    }
+
+    button.success {
+      background: var(--accent-2);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      min-width: 0;
+      overflow-x: clip;
+    }
+
+    .stage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stage-btn {
+      width: 100%;
+      text-align: start;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      white-space: nowrap;
+    }
+
+    .ruler {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 4px;
+      max-width: 100%;
+    }
+
+    .ruler span {
+      flex: 0 0 38px;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+    }
+
+    .challenge-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.05rem;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .grow {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      background: #070d1a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 100%;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tabs button.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      overflow-wrap: anywhere;
+    }
+
+    .status.ok { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45); }
+    .status.warn { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45); }
+    .status.err { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1 id="t-title">مختبر التشفير التدرجي (CipherLab v2)</h1>
+        <p id="t-subtitle">تحديات لا نهائية، كاشف طبقات، حزم JSON، ومختبر بايثون دون تمرير أفقي للصفحة</p>
+      </div>
+      <div class="controls">
+        <button id="btn-lang" class="primary">English / LTR</button>
+        <button id="btn-export">تصدير JSON</button>
+        <button id="btn-import">استيراد JSON</button>
+        <input id="file-import" class="hidden-input" type="file" accept="application/json" />
+        <button id="btn-reset">إعادة ضبط</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <aside>
+        <div class="card">
+          <h2 id="t-stages" style="margin:0 0 10px; font-size:1.05rem;">المراحل والطبقات</h2>
+          <div id="stage-list" class="stage-list"></div>
+        </div>
+
+        <div class="card">
+          <h2 id="t-progress" style="margin:0 0 8px; font-size:1.05rem;">التقدم</h2>
+          <p id="progress-text" style="margin:0; color:var(--muted);"></p>
+        </div>
+      </aside>
+
+      <main>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <div>
+              <h2 id="stage-title" style="margin:0;"></h2>
+              <p id="stage-desc" style="margin:4px 0 0; color:var(--muted);"></p>
+            </div>
+            <div class="row">
+              <button id="btn-new-challenge" class="primary">تحدٍ جديد (∞)</button>
+              <button id="btn-hint">تلميح</button>
+            </div>
+          </div>
+
+          <div class="challenge-box" id="challenge-text"></div>
+
+          <div class="row">
+            <input id="answer-input" class="grow" type="text" placeholder="اكتب الحل هنا..." />
+            <button id="btn-check" class="success">تحقق</button>
+          </div>
+
+          <div id="feedback" class="status warn" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <h3 id="t-ruler" style="margin:0 0 8px;">مسطرة الأبجدية التفاعلية</h3>
+          <div class="row" style="margin-bottom:8px;">
+            <label for="shift-select" id="t-shift-label">الإزاحة:</label>
+            <select id="shift-select"></select>
+          </div>
+          <div id="ruler" class="ruler"></div>
+        </div>
+
+        <div class="card">
+          <h3 id="t-detector" style="margin:0 0 8px;">كاشف الطبقات (Layer Analyzer)</h3>
+          <textarea id="detect-input" placeholder="الصق نصاً مشفراً أو Base64 أو Hex أو بصمة SHA-256..."></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button id="btn-detect" class="primary">تحليل الطبقة</button>
+          </div>
+          <div id="detect-output" class="status warn" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <h3 id="t-python" style="margin:0;">مختبر بايثون</h3>
+            <button id="btn-copy-py">نسخ الكود</button>
+          </div>
+          <div class="tabs" id="py-tabs"></div>
+          <pre id="py-code"></pre>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const STORAGE_KEY = "cipherlab_v2_state";
+
+    const I18N = {
+      ar: {
+        dir: "rtl", lang: "ar",
+        title: "مختبر التشفير التدرجي (CipherLab v2)",
+        subtitle: "تحديات لا نهائية، كاشف طبقات، حزم JSON، ومختبر بايثون دون تمرير أفقي للصفحة",
+        langBtn: "English / LTR", exportBtn: "تصدير JSON", importBtn: "استيراد JSON", resetBtn: "إعادة ضبط",
+        stages: "المراحل والطبقات", progress: "التقدم",
+        newChallenge: "تحدٍ جديد (∞)", hintBtn: "تلميح", checkBtn: "تحقق",
+        placeholder: "اكتب الحل هنا...", ruler: "مسطرة الأبجدية التفاعلية", shiftLabel: "الإزاحة:",
+        detector: "كاشف الطبقات (Layer Analyzer)", detectBtn: "تحليل الطبقة",
+        detectPlaceholder: "الصق نصاً مشفراً أو Base64 أو Hex أو بصمة SHA-256...",
+        python: "مختبر بايثون", copyPy: "نسخ الكود", copied: "تم نسخ الكود.",
+        correct: "إجابة صحيحة! يمكنك تجربة تحدٍ لا نهائي جديد.",
+        wrong: "ليست مطابقة بعد — جرّب المسطرة أو التلميح."
+      },
+      en: {
+        dir: "ltr", lang: "en",
+        title: "CipherLab Trainer v2",
+        subtitle: "Endless challenges, layer detector, JSON packs, and Python lab with zero page horizontal scroll",
+        langBtn: "العربية / RTL", exportBtn: "Export JSON", importBtn: "Import JSON", resetBtn: "Reset",
+        stages: "Stages & Layers", progress: "Progress",
+        newChallenge: "New Challenge (∞)", hintBtn: "Hint", checkBtn: "Check",
+        placeholder: "Enter your solution...", ruler: "Interactive Alphabet Ruler", shiftLabel: "Shift:",
+        detector: "Layer Analyzer", detectBtn: "Analyze Layer",
+        detectPlaceholder: "Paste ciphertext, Base64, Hex, or a SHA-256 digest...",
+        python: "Python Lab", copyPy: "Copy Code", copied: "Code copied.",
+        correct: "Correct! Try another endless challenge.",
+        wrong: "Not quite — use the ruler or a hint."
+      }
+    };
+
+    const STAGES = [
+      {
+        id: "caesar",
+        ar: { name: "1. إزاحة قيصر", desc: "إزاحة ثابتة على الحروف الإنجليزية.", hint: "اطرح قيمة الإزاحة المعروضة من كل حرف مع % 26." },
+        en: { name: "1. Caesar Shift", desc: "Fixed shift across the English alphabet.", hint: "Subtract the shown shift modulo 26." },
+        words: ["CAT", "DOG", "KEY", "NODE", "SAFE", "LOCK"],
+        gen(seed) {
+          const shift = (seed % 5) + 1;
+          const plain = this.words[seed % this.words.length];
+          const cipher = [...plain].map(c => ALPHA[(ALPHA.indexOf(c) + shift) % 26]).join("");
+          return { display: `SHIFT=${shift} | ${cipher}`, answer: plain, shift };
+        }
+      },
+      {
+        id: "base64",
+        ar: { name: "2. ترميز Base64", desc: "ترميز وليس تشفيراً؛ يُفك مباشرة.", hint: "استخدم فك ترميز Base64 للحصول على النص الأصلي." },
+        en: { name: "2. Base64 Encoding", desc: "Encoding, not encryption; directly reversible.", hint: "Decode Base64 to recover the plaintext." },
+        words: ["HELLO", "SALT42", "AUDIT", "TOKEN"],
+        gen(seed) {
+          const plain = this.words[seed % this.words.length];
+          return { display: btoa(plain), answer: plain, shift: 0 };
+        }
+      },
+      {
+        id: "hex",
+        ar: { name: "3. التمثيل الست عشري (Hex)", desc: "كل بايت يُكتب برقمين من 0-9 و A-F.", hint: "حوّل كل زوج سداسي عشري إلى حرف ASCII." },
+        en: { name: "3. Hexadecimal", desc: "Each byte represented as two hex characters.", hint: "Convert each hex pair to ASCII." },
+        words: ["KEY", "CIPHER", "HASH"],
+        gen(seed) {
+          const plain = this.words[seed % this.words.length];
+          const hex = [...plain].map(c => c.charCodeAt(0).toString(16).toUpperCase()).join(" ");
+          return { display: hex, answer: plain, shift: 0 };
+        }
+      },
+      {
+        id: "hash",
+        ar: { name: "4. التجزئة والـ Salt", desc: "بصمة باتجاه واحد؛ اكتب الكلمة الأصلية من القائمة المطابقة.", hint: "التجزئة لا تُعكس؛ قارن المفاهيم الأساسية." },
+        en: { name: "4. Hashing & Salt", desc: "One-way digest; identify the security property.", hint: "Digests cannot be reversed; state the core term." },
+        gen(seed) {
+          const pairs = [
+            { q: "SHA-256 + random prefix before hashing", a: "SALT" },
+            { q: "1-bit change flips ~50% of digest bits", a: "AVALANCHE" }
+          ];
+          const item = pairs[seed % pairs.length];
+          return { display: item.q, answer: item.a, shift: 0 };
+        }
+      },
+      {
+        id: "modern",
+        ar: { name: "5. التشفير الحديث والمعماري", desc: "AES وRSA لا يُكسران بالورقة والقلم؛ حدّد المفهوم.", hint: "فكّر في مفاتيح الجلسة أو أمان ما بعد الكم." },
+        en: { name: "5. Modern & Post-Quantum", desc: "AES/RSA rely on hardness; identify the concept.", hint: "Think about session keys or quantum resistance." },
+        gen(seed) {
+          const items = [
+            { q: "Symmetric 256-bit block cipher standard", a: "AES" },
+            { q: "Cryptography designed against quantum attacks", a: "PQC" }
+          ];
+          const item = items[seed % items.length];
+          return { display: item.q, answer: item.a, shift: 0 };
+        }
+      }
+    ];
+
+    const PY_TABS = [
+      {
+        title: "Caesar",
+        code: `alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"\nmsg = "EPH"\nplain = "".join(alpha[(alpha.index(c) - 1) % 26] for c in msg)\nprint(plain)`
+      },
+      {
+        title: "Base64 / Hex",
+        code: `import base64\nraw = base64.b64decode("SEVMTE8=").decode()\nprint(raw, bytes.fromhex("4B4559").decode())`
+      },
+      {
+        title: "hashlib + Salt",
+        code: `import hashlib, os\nsalt = os.urandom(8).hex()\ndigest = hashlib.sha256((salt + "secret").encode()).hexdigest()\nprint(salt, digest[:16])`
+      }
+    ];
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved) return saved;
+      } catch (_) {}
+      return { lang: "ar", stageIdx: 0, seed: 1, solved: [], pyTab: 0, customStages: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function allStages() {
+      return [...STAGES, ...(state.customStages || [])];
+    }
+
+    function render() {
+      const t = I18N[state.lang] || I18N.ar;
+      document.documentElement.lang = t.lang;
+      document.documentElement.dir = t.dir;
+
+      document.getElementById("t-title").textContent = t.title;
+      document.getElementById("t-subtitle").textContent = t.subtitle;
+      document.getElementById("btn-lang").textContent = t.langBtn;
+      document.getElementById("btn-export").textContent = t.exportBtn;
+      document.getElementById("btn-import").textContent = t.importBtn;
+      document.getElementById("btn-reset").textContent = t.resetBtn;
+      document.getElementById("t-stages").textContent = t.stages;
+      document.getElementById("t-progress").textContent = t.progress;
+      document.getElementById("btn-new-challenge").textContent = t.newChallenge;
+      document.getElementById("btn-hint").textContent = t.hintBtn;
+      document.getElementById("btn-check").textContent = t.checkBtn;
+      document.getElementById("answer-input").placeholder = t.placeholder;
+      document.getElementById("t-ruler").textContent = t.ruler;
+      document.getElementById("t-shift-label").textContent = t.shiftLabel;
+      document.getElementById("t-detector").textContent = t.detector;
+      document.getElementById("btn-detect").textContent = t.detectBtn;
+      document.getElementById("detect-input").placeholder = t.detectPlaceholder;
+      document.getElementById("t-python").textContent = t.python;
+      document.getElementById("btn-copy-py").textContent = t.copyPy;
+
+      const stages = allStages();
+      const stage = stages[state.stageIdx] || stages[0];
+      const meta = stage[state.lang] || stage.ar || stage.en;
+      const challenge = stage.gen(state.seed);
+
+      const listEl = document.getElementById("stage-list");
+      listEl.innerHTML = "";
+      stages.forEach((s, idx) => {
+        const m = s[state.lang] || s.ar || s.en;
+        const btn = document.createElement("button");
+        btn.className = "stage-btn" + (idx === state.stageIdx ? " active" : "");
+        const done = state.solved.includes(s.id) ? "✓" : "•";
+        btn.innerHTML = `<span>${m.name}</span><span class="badge">${done}</span>`;
+        btn.onclick = () => { state.stageIdx = idx; saveState(); render(); };
+        listEl.appendChild(btn);
+      });
+
+      document.getElementById("progress-text").textContent = `${state.solved.length} / ${stages.length}`;
+      document.getElementById("stage-title").textContent = meta.name;
+      document.getElementById("stage-desc").textContent = meta.desc;
+      document.getElementById("challenge-text").textContent = challenge.display;
+
+      const shiftSelect = document.getElementById("shift-select");
+      if (!shiftSelect.options.length) {
+        for (let i = 0; i < 26; i++) {
+          const opt = document.createElement("option");
+          opt.value = i;
+          opt.textContent = i;
+          shiftSelect.appendChild(opt);
+        }
+      }
+      shiftSelect.value = challenge.shift || 0;
+      renderRuler(Number(shiftSelect.value));
+      renderPython();
+    }
+
+    function renderRuler(shift) {
+      const ruler = document.getElementById("ruler");
+      ruler.innerHTML = "";
+      for (let i = 0; i < 26; i++) {
+        const shifted = ALPHA[(i - shift + 26) % 26];
+        const span = document.createElement("span");
+        span.textContent = `${ALPHA[i]}→${shifted}`;
+        ruler.appendChild(span);
+      }
+    }
+
+    function renderPython() {
+      const tabsEl = document.getElementById("py-tabs");
+      tabsEl.innerHTML = "";
+      PY_TABS.forEach((tab, idx) => {
+        const btn = document.createElement("button");
+        btn.textContent = tab.title;
+        btn.className = idx === state.pyTab ? "active" : "";
+        btn.onclick = () => { state.pyTab = idx; saveState(); renderPython(); };
+        tabsEl.appendChild(btn);
+      });
+      document.getElementById("py-code").textContent = PY_TABS[state.pyTab]?.code || "";
+    }
+
+    function showFeedback(text, kind) {
+      const el = document.getElementById("feedback");
+      el.textContent = text;
+      el.className = `status ${kind}`;
+      el.style.display = "block";
+    }
+
+    document.getElementById("btn-lang").onclick = () => {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      saveState();
+      render();
+    };
+
+    document.getElementById("btn-new-challenge").onclick = () => {
+      state.seed += 1;
+      document.getElementById("feedback").style.display = "none";
+      document.getElementById("answer-input").value = "";
+      saveState();
+      render();
+    };
+
+    document.getElementById("btn-hint").onclick = () => {
+      const stage = allStages()[state.stageIdx] || STAGES[0];
+      const meta = stage[state.lang] || stage.ar || stage.en;
+      showFeedback(meta.hint, "warn");
+    };
+
+    document.getElementById("btn-check").onclick = () => {
+      const t = I18N[state.lang] || I18N.ar;
+      const stage = allStages()[state.stageIdx] || STAGES[0];
+      const challenge = stage.gen(state.seed);
+      const val = document.getElementById("answer-input").value.trim().toUpperCase();
+      if (val === challenge.answer.toUpperCase()) {
+        if (!state.solved.includes(stage.id)) state.solved.push(stage.id);
+        saveState();
+        showFeedback(t.correct, "ok");
+        render();
+      } else {
+        showFeedback(t.wrong, "err");
+      }
+    };
+
+    document.getElementById("shift-select").onchange = (e) => renderRuler(Number(e.target.value));
+
+    document.getElementById("btn-detect").onclick = () => {
+      const raw = document.getElementById("detect-input").value.trim();
+      const out = document.getElementById("detect-output");
+      if (!raw) { out.style.display = "none"; return; }
+      let msg = "احتمال: نص مشفر كلاسيكي أو مفتاح/رمز عام.";
+      if (/^[0-9a-fA-F]{64}$/.test(raw)) msg = "بصمة سداسية عشرية بطول 64 (غالبًا SHA-256) — اتجاه واحد ولا تُفك.";
+      else if (/^[0-9a-fA-F\s]+$/.test(raw) && raw.replace(/\s+/g, "").length % 2 === 0) msg = "تمثيل Hex محتمل.";
+      else if (/^[A-Za-z0-9+/=]+$/.test(raw) && raw.length % 4 === 0) msg = "ترميز Base64 محتمل.";
+      out.textContent = msg;
+      out.className = "status ok";
+      out.style.display = "block";
+    };
+
+    document.getElementById("btn-copy-py").onclick = async () => {
+      const t = I18N[state.lang] || I18N.ar;
+      await navigator.clipboard?.writeText(document.getElementById("py-code").textContent);
+      showFeedback(t.copied, "ok");
+    };
+
+    document.getElementById("btn-export").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cipherlab-v2-pack.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("btn-import").onclick = () => document.getElementById("file-import").click();
+    document.getElementById("file-import").onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const data = JSON.parse(await file.text());
+      state = { ...loadState(), ...data };
+      saveState();
+      render();
+    };
+
+    document.getElementById("btn-reset").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
